@@ -1,23 +1,19 @@
 import { test, expect } from '@playwright/test';
+import { LoginPage } from '../pages/LoginPage';
 
 test.describe('SauceDemo E2E Flow', () => {
   test('should login, add item to cart, and verify cart count', async ({ page }) => {
-    // 1. Open website
-    await page.goto('https://www.saucedemo.com/');
+    const loginPage = new LoginPage(page);
 
-    // 2. Login using strong locators
-    await page.getByPlaceholder('Username').fill('standard_user');
-    await page.getByPlaceholder('Password').fill('secret_sauce');
-    await page.getByRole('button', { name: 'Login' }).click();
+    // 1. Open website & Login using Page Object
+    await loginPage.goto();
+    await loginPage.login('standard_user', 'secret_sauce');
+    await loginPage.assertLoginSuccess();
 
-    // 3. Assert we landed on the inventory page
-    await expect(page).toHaveURL(/.*inventory.html/);
-    await expect(page.getByText('Products')).toBeVisible();
-
-    // 4. Add backpack to cart
+    // 2. Add backpack to cart
     await page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
 
-    // 5. Verify cart badge shows "1"
+    // 3. Verify cart badge shows "1"
     await expect(page.locator('[data-test="shopping-cart-badge"]')).toHaveText('1');
   });
 });
